@@ -1,0 +1,10 @@
+# Agent 与工作流
+
+从 Codex、Claude Code、Pi 等编码工具的实际测试出发，研究 Agent 的组成、运行机制和扩展方式。区分实测结果、公开资料与推测。
+
+- [编码 Agent](coding-agents/README.md)：工具使用、测试与比较。
+- [Agent 基础](agent-fundamentals/README.md)：组成、循环与行为。
+- [Skills 与 MCP](skills-and-mcp/README.md)：可复用能力及外部工具连接。
+- [上下文工程](context-engineering/README.md)：检索、代码图谱和长任务。
+- [Harness](harness/README.md)：模型外围的运行与控制机制。
+- [工作流](workflows/README.md)：单 Agent、多 Agent 与任务流程。
