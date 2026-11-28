@@ -1,0 +1,84 @@
+$ git status && pytest -vv
+On branch feat/checkout-vip-brackets
+Your branch is up to date with 'origin/feat/checkout-vip-brackets'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   order_system/pricing.py
+	modified:   order_system/service.py
+	modified:   tests/test_order_system.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.coverage.ci-runner-01.98121.tmp
+	.pytest_cache/README.md
+	.pytest_cache/v/cache/nodeids
+	.pytest_cache/v/cache/lastfailed
+	dist/build-wheel-progress-01.log
+
+[36mDownloading test fixtures... [████░░░░░░░░░░░░░░░░]  20% (12.4 MB / 62.0 MB)[0m
+[36mDownloading test fixtures... [████████░░░░░░░░░░░░]  40% (24.8 MB / 62.0 MB)[0m
+[36mDownloading test fixtures... [████████████░░░░░░░░]  60% (37.2 MB / 62.0 MB)[0m
+[36mDownloading test fixtures... [████████████████░░░░]  80% (49.6 MB / 62.0 MB)[0m
+[32mDownloading test fixtures... [████████████████████] 100% (62.0 MB / 62.0 MB)[0m
+
+============================= test session starts ==============================
+platform darwin -- Python 3.12.4, pytest-8.3.2, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/demo-project
+plugins: cov-5.0.0, anyio-4.4.0, xdist-3.6.1
+collecting ... collected 24 items
+
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_01 PASSED [  4%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_02 PASSED [  8%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_03 PASSED [ 12%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_04 PASSED [ 16%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_05 PASSED [ 20%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_06 PASSED [ 25%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_07 PASSED [ 29%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_08 PASSED [ 33%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_09 PASSED [ 37%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_10 PASSED [ 41%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_11 PASSED [ 45%]
+tests/test_order_system.py::OrderSystemTestCase::test_item_subtotal_12 PASSED [ 50%]
+tests/test_order_system.py::OrderSystemTestCase::test_region_tax_ca PASSED [ 54%]
+tests/test_order_system.py::OrderSystemTestCase::test_region_tax_ny PASSED [ 58%]
+tests/test_order_system.py::OrderSystemTestCase::test_region_tax_de PASSED [ 62%]
+tests/test_order_system.py::OrderSystemTestCase::test_region_tax_sh PASSED [ 66%]
+tests/test_order_system.py::OrderSystemTestCase::test_region_tax_tk PASSED [ 70%]
+tests/test_order_system.py::OrderSystemTestCase::test_inventory_reserve PASSED [ 75%]
+tests/test_order_system.py::OrderSystemTestCase::test_inventory_rollback PASSED [ 79%]
+tests/test_order_system.py::OrderSystemTestCase::test_standard_welcome PASSED [ 83%]
+tests/test_order_system.py::OrderSystemTestCase::test_vip_bracket_low PASSED [ 87%]
+tests/test_order_system.py::OrderSystemTestCase::test_vip_cap_sec04 FAILED [ 91%]
+tests/test_order_system.py::OrderSystemTestCase::test_black_gold_cap_sec04 FAILED [ 95%]
+tests/test_order_system.py::OrderSystemTestCase::test_empty_order_error PASSED [100%]
+
+=================================== FAILURES ===================================
+________________ OrderSystemTestCase.test_vip_cap_sec04 ________________________
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:58: in testPartExecutor
+    yield
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:634: in run
+    self._callTestMethod(testMethod)
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:589: in _callTestMethod
+    if method() is not None:
+tests/test_order_system.py:92: in test_vip_cap_sec04
+    self.assertEqual(result.discount_cents, 6000)
+E   AssertionError: 7200 != 6000 : SEC-04 cap (60%) violated in VIPPricingStrategy
+
+______________ OrderSystemTestCase.test_black_gold_cap_sec04 ___________________
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:58: in testPartExecutor
+    yield
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:634: in run
+    self._callTestMethod(testMethod)
+/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/case.py:589: in _callTestMethod
+    if method() is not None:
+tests/test_order_system.py:108: in test_black_gold_cap_sec04
+    self.assertEqual(result.discount_cents, 12000)
+E   AssertionError: 14400 != 12000 : SEC-04 cap (60%) violated in VIPPricingStrategy
+
+=========================== short test summary info ============================
+FAILED tests/test_order_system.py::OrderSystemTestCase::test_vip_cap_sec04 - AssertionError: 7200 != 6000
+FAILED tests/test_order_system.py::OrderSystemTestCase::test_black_gold_cap_sec04 - AssertionError: 14400 != 12000
+======================== 2 failed, 22 passed in 1.84s ==========================
