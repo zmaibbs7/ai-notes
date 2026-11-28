@@ -1,6 +1,6 @@
 # Agent 与工作流
 
-从 Codex、Claude Code、Pi 等编码工具的实际测试出发，研究 Agent 的组成、运行机制和扩展方式。区分实测结果、公开资料与推测。
+从 Codex、Claude Code、DeepSeek Harness (DSH)、Pi 等编码工具的实际测试出发，研究 Agent 的组成、运行机制和扩展方式。区分实测结果、公开资料与推测。
 
 - [编码 Agent](coding-agents/README.md)：工具使用、测试与比较。
 - [Agent 基础](agent-fundamentals/README.md)：组成、循环与行为。
