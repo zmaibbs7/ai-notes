@@ -43,6 +43,14 @@ flowchart TB
      - **四 · 前沿生产级 Harness 架构拆解**：横向逆向拆解 **Pi**（极简微内核+会话树）、**Claude Code**（四级记忆+五层压缩漏斗+Sidechain 隔离）、**Codex**（100 行目录页+保留推理压缩+`app-server` 协议）、**DeepSeek Harness**（Cordis 万物皆插件+能力接缝+`Model-visible means logged`）。
      - **五 & 六 · 模板、示例、技能工具与排障速查卡**：独立汇编 3 套内置模板体系（含最小启动四件套与 OpenAI 高级包 20 文件 + 4 大 SOP）、随堂可运行脚本、`harness-creator` 元技能（含 6 大架构模式与 15 个反直觉踩坑点 `gotchas.md`）、`audit-harness.sh` 审计脚本、四层外部权威文献索引及常见翻车处方速查表。
 
+2. **[02 · C++ 项目 Harness 落地重点、模板取舍与原因说明](02-cpp-harness-implementation-guide.md)**
+   - **定位**：面向**单日原子性功能开发**场景与 **C++ 机器人中台项目**的 Harness 实战剪裁与落地指南。
+   - **核心内容**：
+     - 9 文件基础模板在单日原子开发下的逐项取舍矩阵；
+     - `AGENTS.md`、`init.sh`（与 `make build` 的本质差异）、`clean-state-checklist.md`、`evaluator-rubric.md`（机械拦截 vs. 语义评审两层分流飞轮）与任务级临时黑板 `workpad.md` 的落地做法与原因说明；
+     - 模块易错点与特殊逻辑的**四层就近落盘体系**（源码注释+单测 → `src/<module>/AGENTS.md` → `docs/` & `DECISIONS.md` → 根 `AGENTS.md`）；
+     - 多 Agent 工具（Codex / Claude Code / DSH 等）统一入口方案（为何不用 `README.md`，以及 `AGENTS.md` 单一正文 + 1 行薄引用/软链实践）与完整 C++ 参考目录骨架。
+
 ---
 
 ## 三、与同级专题的机制关联
