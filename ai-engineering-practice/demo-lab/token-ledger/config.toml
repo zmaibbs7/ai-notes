@@ -85,3 +85,9 @@ input_per_1m = 0.30
 cache_read_per_1m = 0.03
 cache_write_per_1m = 0.30
 output_per_1m = 2.50
+
+[pricing."deepseek-v4.1-flash"]
+input_per_1m = 0.28
+cache_read_per_1m = 0.028
+cache_write_per_1m = 0.28
+output_per_1m = 0.42

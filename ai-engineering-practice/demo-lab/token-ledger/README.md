@@ -11,18 +11,17 @@
 cd ai-engineering-practice/demo-lab/token-ledger
 uv sync
 
-# 1. 一键同步本机所有历史 Antigravity 对话（幂等去重，可重复运行）
-uv run token-ledger sync antigravity
+# 1. 一键同步本机所有历史 Antigravity 与 Claude Code 对话（幂等去重）
+uv run token-ledger sync all
 
-# 2. 安装全局静默 Stop 回调（写入 ~/.gemini/config/hooks.json，自动备份原文件）
+# 2. 安装全局静默 Stop 回调（自动备份原配置）
 uv run token-ledger hook install antigravity
+uv run token-ledger hook install claude-code
 
-# 3. 查看真实账单汇总（默认美元 + 人民币换算 + 缓存命中率）
+# 3. 查看真实账单汇总（默认美元 + 人民币换算 + 缓存命中率 + 缓存净省钱额）
 uv run token-ledger summary
-
-# 4. 按路由切换状态对比真实缓存命中率（观察切模型 vs 粘性会话的差距）
+uv run token-ledger summary --group-by tool
 uv run token-ledger summary --group-by strategy
-uv run token-ledger summary --group-by project
 ```
 
 ## 其他常用命令

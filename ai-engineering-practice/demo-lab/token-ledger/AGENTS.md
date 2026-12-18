@@ -9,7 +9,7 @@
 | `config.toml` & `src/token_ledger/config.py` | 币种、汇率、指标开关、模型单价配置加载 | 新增指标或调整单价时改这里 |
 | `src/token_ledger/core/` | 领域模型、整数纳美元计费、人民币换算、缓存命中率与净省钱额 | 先读 `src/token_ledger/core/AGENTS.md` |
 | `src/token_ledger/storage/` | SQLite 建表、参数化读写、`step_index` 幂等去重 | 先读 `src/token_ledger/storage/AGENTS.md` |
-| `src/token_ledger/collectors/` | 真实工具日志采集器与回调（当前含 `antigravity.py`） | 接入新工具或改回调逻辑时改这里 |
+| `src/token_ledger/collectors/` | 真实工具日志采集器与回调（`antigravity.py` / `claude_code.py`） | 接入新工具或改回调逻辑时改这里 |
 | `src/token_ledger/cli/main.py` | CLI 入口（`add`/`import`/`sync`/`watch`/`hook`/`summary`） | 仅做参数解析与表格展示，严禁写 SQL |
 | `tests/` | 单测与中文验收清单（`conftest.py` 生成 `reports/test-report.html`） | 每条新测试必须写一行中文 docstring |
 | `scripts/` | 确定性门禁与护栏（`gate_check.sh` / `arch_lint.py` / `guard_tests.py` / `circuit_breaker.py`） | 架构红线已下沉为 0-Token 静态检查 |

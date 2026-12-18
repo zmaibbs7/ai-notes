@@ -25,6 +25,16 @@ from token_ledger.collectors.antigravity import (
     sync_antigravity,
     uninstall_stop_hook,
 )
+from token_ledger.collectors.claude_code import (
+    DEFAULT_CLAUDE_DIR,
+    DEFAULT_CLAUDE_SETTINGS_PATH,
+    discover_claude_transcripts,
+    handle_claude_stop_hook_payload,
+    install_claude_stop_hook,
+    parse_claude_transcript,
+    sync_claude_code,
+    uninstall_claude_stop_hook,
+)
 from token_ledger.config import LedgerConfig, load_config
 from token_ledger.core.models import UsageRecord
 from token_ledger.core.pricing import (
@@ -150,37 +160,54 @@ def import_jsonl(
 
 @app.command("sync")
 def sync_source(
-    source: Annotated[str, typer.Argument(help="采集来源：目前支持 antigravity")] = "antigravity",
+    source: Annotated[
+        str,
+        typer.Argument(help="采集来源：antigravity / claude-code / all"),
+    ] = "all",
     source_dir: Annotated[
-        Path,
-        typer.Option("--source-dir", help="Antigravity 本地数据目录"),
-    ] = DEFAULT_ANTIGRAVITY_DIR,
+        Path | None,
+        typer.Option("--source-dir", help="自定义本地数据目录（单源同步时生效）"),
+    ] = None,
     db: Annotated[Path, typer.Option(help="SQLite 数据库文件路径")] = DEFAULT_DB_PATH,
 ) -> None:
     """一次性增量同步本地真实历史日志（幂等去重）。"""
-    if source.lower() != "antigravity":
-        raise typer.BadParameter("v0.2 目前仅支持 source=antigravity")
+    src = source.lower()
+    if src not in {"antigravity", "claude-code", "all"}:
+        raise typer.BadParameter("source 仅支持 antigravity / claude-code / all")
 
-    scanned, inserted = sync_antigravity(LedgerDB(db), antigravity_dir=source_dir)
-    console.print(
-        f"同步完成 [antigravity]: 扫描 {scanned} 个会话日志，新增入库 {inserted} 条记录 -> {db}"
-    )
+    ledger_db = LedgerDB(db)
+    if src in {"antigravity", "all"}:
+        ag_dir = source_dir if (src == "antigravity" and source_dir) else DEFAULT_ANTIGRAVITY_DIR
+        scanned, inserted = sync_antigravity(ledger_db, antigravity_dir=ag_dir)
+        console.print(
+            f"同步完成 [antigravity]: 扫描 {scanned} 个会话日志，新增入库 {inserted} 条记录 -> {db}"
+        )
+    if src in {"claude-code", "all"}:
+        cc_dir = source_dir if (src == "claude-code" and source_dir) else DEFAULT_CLAUDE_DIR
+        scanned, inserted = sync_claude_code(ledger_db, claude_dir=cc_dir)
+        console.print(
+            f"同步完成 [claude-code]: 扫描 {scanned} 个会话日志，新增入库 {inserted} 条记录 -> {db}"
+        )
 
 
 @app.command("watch")
 def watch_source(
-    source: Annotated[str, typer.Argument(help="监听来源：目前支持 antigravity")] = "antigravity",
+    source: Annotated[
+        str,
+        typer.Argument(help="监听来源：antigravity / claude-code"),
+    ] = "antigravity",
     interval: Annotated[float, typer.Option(help="轮询间隔（秒）")] = 30.0,
     max_cycles: Annotated[int, typer.Option(help="最大轮询次数（0 表示持续运行）")] = 0,
     source_dir: Annotated[
-        Path,
-        typer.Option("--source-dir", help="Antigravity 本地数据目录"),
-    ] = DEFAULT_ANTIGRAVITY_DIR,
+        Path | None,
+        typer.Option("--source-dir", help="本地数据目录"),
+    ] = None,
     db: Annotated[Path, typer.Option(help="SQLite 数据库文件路径")] = DEFAULT_DB_PATH,
 ) -> None:
     """静默按文件修改时间增量监听本地日志（备选轮询模式）。"""
-    if source.lower() != "antigravity":
-        raise typer.BadParameter("v0.2 目前仅支持 source=antigravity")
+    src = source.lower()
+    if src not in {"antigravity", "claude-code"}:
+        raise typer.BadParameter("watch 仅支持 antigravity / claude-code")
 
     ledger_db = LedgerDB(db)
     seen_mtime: dict[Path, float] = {}
@@ -188,18 +215,29 @@ def watch_source(
     try:
         while max_cycles == 0 or cycle < max_cycles:
             cycle += 1
-            workspace_map = load_workspace_map(source_dir)
             new_rows = 0
-            for conv_id, path in discover_transcripts(source_dir):
-                mtime = path.stat().st_mtime
-                if seen_mtime.get(path) == mtime:
-                    continue
-                seen_mtime[path] = mtime
-                project = workspace_map.get(conv_id, "default")
-                records = parse_transcript(path, session_id=conv_id, project=project)
-                new_rows += ledger_db.insert_many(records)
+            if src == "antigravity":
+                ag_dir = source_dir or DEFAULT_ANTIGRAVITY_DIR
+                workspace_map = load_workspace_map(ag_dir)
+                for conv_id, path in discover_transcripts(ag_dir):
+                    mtime = path.stat().st_mtime
+                    if seen_mtime.get(path) == mtime:
+                        continue
+                    seen_mtime[path] = mtime
+                    project = workspace_map.get(conv_id, "default")
+                    records = parse_transcript(path, session_id=conv_id, project=project)
+                    new_rows += ledger_db.insert_many(records)
+            else:
+                cc_dir = source_dir or DEFAULT_CLAUDE_DIR
+                for path in discover_claude_transcripts(cc_dir):
+                    mtime = path.stat().st_mtime
+                    if seen_mtime.get(path) == mtime:
+                        continue
+                    seen_mtime[path] = mtime
+                    records = parse_claude_transcript(path)
+                    new_rows += ledger_db.insert_many(records)
             if new_rows > 0:
-                console.print(f"[watch] 增量同步 {new_rows} 条记录 -> {db}")
+                console.print(f"[watch:{src}] 增量同步 {new_rows} 条记录 -> {db}")
             if max_cycles > 0 and cycle >= max_cycles:
                 break
             time.sleep(interval)
@@ -225,49 +263,85 @@ def hook_antigravity(
     sys.stdout.flush()
 
 
-@hook_app.command("install")
-def hook_install(
-    source: Annotated[str, typer.Argument(help="安装来源：antigravity")] = "antigravity",
-    hooks_file: Annotated[
-        Path,
-        typer.Option(
-            "--hooks-file", help="hooks.json 路径（默认全局 ~/.gemini/config/hooks.json）"
-        ),
-    ] = DEFAULT_GLOBAL_HOOKS_PATH,
+@hook_app.command("claude-code")
+def hook_claude_code(
     db: Annotated[Path, typer.Option(help="SQLite 数据库文件路径")] = DEFAULT_DB_PATH,
 ) -> None:
-    """将静默 Stop 回调安全安装到全局 hooks.json（自动备份原文件）。"""
-    if source.lower() != "antigravity":
-        raise typer.BadParameter("v0.2 目前仅支持 source=antigravity")
+    """Claude Code Stop 回调入口：从 stdin 读取事件 JSON，静默增量入库。"""
+    try:
+        raw = sys.stdin.read().strip()
+        if raw:
+            payload = json.loads(raw)
+            if isinstance(payload, dict):
+                handle_claude_stop_hook_payload(payload, LedgerDB(db))
+    except Exception:
+        # Fail-open: never block Claude Code
+        pass
 
+
+def _build_hook_command(source: str, db: Path) -> str:
     exe = Path(sys.executable).parent / "token-ledger"
     if exe.exists():
-        cmd = f"{shlex.quote(str(exe))} hook antigravity --db {shlex.quote(str(db))}"
+        return f"{shlex.quote(str(exe))} hook {source} --db {shlex.quote(str(db))}"
+    return (
+        f"{shlex.quote(sys.executable)} -m token_ledger.cli.main "
+        f"hook {source} --db {shlex.quote(str(db))}"
+    )
+
+
+@hook_app.command("install")
+def hook_install(
+    source: Annotated[
+        str,
+        typer.Argument(help="安装来源：antigravity / claude-code"),
+    ] = "antigravity",
+    hooks_file: Annotated[
+        Path | None,
+        typer.Option("--hooks-file", help="自定义配置路径（默认各工具全局配置）"),
+    ] = None,
+    db: Annotated[Path, typer.Option(help="SQLite 数据库文件路径")] = DEFAULT_DB_PATH,
+) -> None:
+    """将静默 Stop 回调安全安装到全局配置（自动备份原文件）。"""
+    src = source.lower()
+    if src not in {"antigravity", "claude-code"}:
+        raise typer.BadParameter("install 仅支持 antigravity / claude-code")
+
+    cmd = _build_hook_command(src, db)
+    if src == "antigravity":
+        target = install_stop_hook(hooks_file or DEFAULT_GLOBAL_HOOKS_PATH, cmd)
     else:
-        cmd = (
-            f"{shlex.quote(sys.executable)} -m token_ledger.cli.main "
-            f"hook antigravity --db {shlex.quote(str(db))}"
-        )
-    target = install_stop_hook(hooks_file, cmd)
-    console.print(f"已安装 Antigravity 全局 Stop 回调 -> {target}")
+        target = install_claude_stop_hook(hooks_file or DEFAULT_CLAUDE_SETTINGS_PATH, command=cmd)
+    console.print(f"已安装 {src} 全局 Stop 回调 -> {target}")
     console.print(f"回调命令: {cmd}")
 
 
 @hook_app.command("uninstall")
 def hook_uninstall(
-    source: Annotated[str, typer.Argument(help="卸载来源：antigravity")] = "antigravity",
+    source: Annotated[
+        str,
+        typer.Argument(help="卸载来源：antigravity / claude-code"),
+    ] = "antigravity",
     hooks_file: Annotated[
-        Path,
-        typer.Option("--hooks-file", help="hooks.json 路径"),
-    ] = DEFAULT_GLOBAL_HOOKS_PATH,
+        Path | None,
+        typer.Option("--hooks-file", help="自定义配置路径"),
+    ] = None,
 ) -> None:
-    """从 hooks.json 安全卸载 token-ledger 回调。"""
-    if source.lower() != "antigravity":
-        raise typer.BadParameter("v0.2 目前仅支持 source=antigravity")
-    if uninstall_stop_hook(hooks_file):
-        console.print(f"已从 {hooks_file} 卸载 token-ledger Stop 回调。")
+    """从全局配置安全卸载 token-ledger 回调。"""
+    src = source.lower()
+    if src not in {"antigravity", "claude-code"}:
+        raise typer.BadParameter("uninstall 仅支持 antigravity / claude-code")
+
+    if src == "antigravity":
+        target = hooks_file or DEFAULT_GLOBAL_HOOKS_PATH
+        removed = uninstall_stop_hook(target)
     else:
-        console.print(f"未在 {hooks_file} 中找到 token-ledger 回调配置。")
+        target = hooks_file or DEFAULT_CLAUDE_SETTINGS_PATH
+        removed = uninstall_claude_stop_hook(target)
+
+    if removed:
+        console.print(f"已从 {target} 卸载 {src} token-ledger Stop 回调。")
+    else:
+        console.print(f"未在 {target} 中找到 {src} token-ledger 回调配置。")
 
 
 @app.command("summary")

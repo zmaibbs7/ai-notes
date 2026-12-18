@@ -140,3 +140,55 @@ def test_cli_sync_and_stop_hook_antigravity(tmp_path: Path) -> None:
     )
     assert hook_res.exit_code == 0
     assert hook_res.stdout.strip() == "{}"
+
+
+def test_cli_sync_and_stop_hook_claude_code(tmp_path: Path) -> None:
+    """[CLI Claude] sync claude-code 同步日志，Stop 回调静默幂等入库"""
+    cc_dir = tmp_path / ".claude"
+    jpath = cc_dir / "projects" / "-Users-zmf-demo" / "sess-1.jsonl"
+    jpath.parent.mkdir(parents=True, exist_ok=True)
+    jpath.write_text(
+        json.dumps(
+            {
+                "type": "assistant",
+                "uuid": "u-1",
+                "sessionId": "sess-1",
+                "cwd": "/Users/zmf/demo",
+                "timestamp": "2026-12-18T14:00:00Z",
+                "message": {
+                    "id": "msg_demo_1",
+                    "model": "claude-sonnet",
+                    "usage": {
+                        "input_tokens": 1000,
+                        "cache_creation_input_tokens": 5000,
+                        "cache_read_input_tokens": 4000,
+                        "output_tokens": 300,
+                    },
+                },
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    db_file = tmp_path / "global.db"
+    res = runner.invoke(
+        app,
+        ["sync", "claude-code", "--source-dir", str(cc_dir), "--db", str(db_file)],
+    )
+    assert res.exit_code == 0
+    assert "新增入库 1 条记录" in res.stdout
+
+    hook_payload = json.dumps(
+        {
+            "session_id": "sess-1",
+            "transcript_path": str(jpath),
+            "cwd": "/Users/zmf/demo",
+        }
+    )
+    hook_res = runner.invoke(
+        app,
+        ["hook", "claude-code", "--db", str(db_file)],
+        input=hook_payload,
+    )
+    assert hook_res.exit_code == 0

@@ -21,3 +21,4 @@
 - **`CARD-07` `sync`、`hook` 回调与 `watch` 接入**（v0.2）：支持 `sync antigravity`、`hook antigravity`、`hook install/uninstall` 与可选 `watch`。
 - **`CARD-08` 真实历史同步与全局回调验收**（v0.2）：本机 30 个会话 847 条真实记录入库、全局 `~/.gemini/config/hooks.json` 安装完成、`gate_check.sh` 13/13 单测全绿。
 - **`CARD-09` 第一性原理闭环补齐**：落地 0-Token AST 架构守卫 `scripts/arch_lint.py`（并精简子模块 `AGENTS.md`）、`gate_check.sh --card` 自动联动 `circuit_breaker.py` 熔断止损、新增可配置「缓存净省钱额」指标（16/16 单测全绿）。
+- **`CARD-10` 接入 Claude Code 真实采集与全局回调**：新增 `collectors/claude_code.py`（按 `message.id` 去重防流式重复计数）、接入 `sync claude-code / all`、`hook install claude-code` 与 `watch claude-code`，同步本机 3 个历史会话 24 条真实记录并安装 `~/.claude/settings.json` 全局 `Stop` 回调（20/20 单测全绿）。
