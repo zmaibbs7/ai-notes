@@ -28,6 +28,19 @@ def convert_usd_to_cny_nano(cost_nano_usd: int, usd_to_cny_milli: int) -> int:
     return (cost_nano_usd * usd_to_cny_milli) // MILLI_SCALE
 
 
+def calculate_cache_savings_nano_usd(record: UsageRecord, config: LedgerConfig) -> int:
+    """Net USD savings from caching in nano-USD (vs. billing cache tokens at base input rate)."""
+    price = config.price_for(record.model)
+    without_cache = (record.cache_read_tokens + record.cache_write_tokens) * (
+        price.input_nano_per_token
+    )
+    actual_cache = (
+        record.cache_read_tokens * price.cache_read_nano_per_token
+        + record.cache_write_tokens * price.cache_write_nano_per_token
+    )
+    return without_cache - actual_cache
+
+
 def calculate_cache_hit_rate(
     input_tokens: int,
     cache_read_tokens: int,
@@ -85,6 +98,12 @@ def summarize_records(
         out = sum(r.output_tokens for r in items)
         cost_usd = sum(calculate_cost_nano_usd(r, config) for r in items)
         cost_cny = convert_usd_to_cny_nano(cost_usd, config.usd_to_cny_milli)
+        savings_usd = (
+            sum(calculate_cache_savings_nano_usd(r, config) for r in items)
+            if config.enable_cache_savings
+            else 0
+        )
+        savings_cny = convert_usd_to_cny_nano(savings_usd, config.usd_to_cny_milli)
         hit_rate = (
             calculate_cache_hit_rate(inp, c_read, c_write) if config.enable_cache_hit_rate else None
         )
@@ -99,6 +118,8 @@ def summarize_records(
                 cost_nano_usd=cost_usd,
                 cost_nano_cny=cost_cny,
                 cache_hit_rate=hit_rate,
+                cache_savings_nano_usd=savings_usd,
+                cache_savings_nano_cny=savings_cny,
             )
         )
 

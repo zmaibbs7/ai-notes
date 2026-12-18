@@ -11,6 +11,8 @@ usd_to_cny = 7.25
 [metrics]
 # 开启基础缓存命中率指标：cache_read / (input + cache_read + cache_write)
 enable_cache_hit_rate = true
+# 开启缓存净省钱额（对比无缓存原价，扣除 cache_write 溢价后的净节省）
+enable_cache_savings = true
 
 [tools]
 # 日常主力 AI 编码工具预设列表

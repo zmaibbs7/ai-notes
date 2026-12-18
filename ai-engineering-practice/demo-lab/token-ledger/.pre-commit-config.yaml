@@ -16,6 +16,11 @@ repos:
         entry: uv run mypy
         language: system
         pass_filenames: false
+      - id: arch-lint
+        name: 0-token AST architecture guard
+        entry: uv run python scripts/arch_lint.py
+        language: system
+        pass_filenames: false
       - id: guard-tests
         name: guard existing tests against AI tampering
         entry: uv run python scripts/guard_tests.py

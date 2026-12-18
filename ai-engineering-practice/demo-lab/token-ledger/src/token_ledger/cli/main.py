@@ -40,7 +40,7 @@ app = typer.Typer(help="个人 AI Token 账单与缓存命中率记账 CLI")
 hook_app = typer.Typer(help="生命周期回调（Hook）采集与安装管理")
 app.add_typer(hook_app, name="hook")
 
-console = Console(width=120)
+console = Console(width=160)
 DEFAULT_DB_PATH = DEFAULT_GLOBAL_DB_PATH
 
 
@@ -314,9 +314,16 @@ def show_summary(
         table.add_column("费用(USD)", justify="right", style="yellow", no_wrap=True)
     if currency_mode in {"CNY", "BOTH"}:
         table.add_column("费用(CNY)", justify="right", style="magenta", no_wrap=True)
+    if cfg.enable_cache_savings:
+        if currency_mode in {"USD", "BOTH"}:
+            table.add_column("缓存净省(USD)", justify="right", style="green", no_wrap=True)
+        if currency_mode in {"CNY", "BOTH"}:
+            table.add_column("缓存净省(CNY)", justify="right", style="green", no_wrap=True)
 
     total_usd = 0
     total_cny = 0
+    total_save_usd = 0
+    total_save_cny = 0
     total_in = 0
     total_cr = 0
     total_cw = 0
@@ -326,6 +333,8 @@ def show_summary(
     for row in rows:
         total_usd += row.cost_nano_usd
         total_cny += row.cost_nano_cny
+        total_save_usd += row.cache_savings_nano_usd
+        total_save_cny += row.cache_savings_nano_cny
         total_in += row.input_tokens
         total_cr += row.cache_read_tokens
         total_cw += row.cache_write_tokens
@@ -347,6 +356,11 @@ def show_summary(
             cells.append(format_money(row.cost_nano_usd, "$"))
         if currency_mode in {"CNY", "BOTH"}:
             cells.append(format_money(row.cost_nano_cny, "¥"))
+        if cfg.enable_cache_savings:
+            if currency_mode in {"USD", "BOTH"}:
+                cells.append(format_money(row.cache_savings_nano_usd, "$"))
+            if currency_mode in {"CNY", "BOTH"}:
+                cells.append(format_money(row.cache_savings_nano_cny, "¥"))
         table.add_row(*cells)
 
     total_cells: list[str] = [
@@ -364,6 +378,11 @@ def show_summary(
         total_cells.append(format_money(total_usd, "$"))
     if currency_mode in {"CNY", "BOTH"}:
         total_cells.append(format_money(total_cny, "¥"))
+    if cfg.enable_cache_savings:
+        if currency_mode in {"USD", "BOTH"}:
+            total_cells.append(format_money(total_save_usd, "$"))
+        if currency_mode in {"CNY", "BOTH"}:
+            total_cells.append(format_money(total_save_cny, "¥"))
     table.add_section()
     table.add_row(*total_cells, style="bold")
 

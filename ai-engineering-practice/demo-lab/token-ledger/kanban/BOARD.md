@@ -20,3 +20,4 @@
 - **`CARD-06` Google Antigravity 真实日志解析器**（v0.2）：`collectors/antigravity.py`（解析 `PLANNER_RESPONSE`、自动识别 `same-model-sticky` / `model-switched`、只读关联工作区项目名）。
 - **`CARD-07` `sync`、`hook` 回调与 `watch` 接入**（v0.2）：支持 `sync antigravity`、`hook antigravity`、`hook install/uninstall` 与可选 `watch`。
 - **`CARD-08` 真实历史同步与全局回调验收**（v0.2）：本机 30 个会话 847 条真实记录入库、全局 `~/.gemini/config/hooks.json` 安装完成、`gate_check.sh` 13/13 单测全绿。
+- **`CARD-09` 第一性原理闭环补齐**：落地 0-Token AST 架构守卫 `scripts/arch_lint.py`（并精简子模块 `AGENTS.md`）、`gate_check.sh --card` 自动联动 `circuit_breaker.py` 熔断止损、新增可配置「缓存净省钱额」指标（16/16 单测全绿）。

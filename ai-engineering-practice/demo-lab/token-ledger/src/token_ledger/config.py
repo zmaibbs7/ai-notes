@@ -48,6 +48,7 @@ class LedgerConfig:
     enable_cache_hit_rate: bool
     tool_presets: tuple[str, ...]
     pricing: dict[str, ModelPrice]
+    enable_cache_savings: bool = True
 
     def price_for(self, model: str) -> ModelPrice:
         """Return model-specific pricing or fall back to default pricing."""
@@ -71,6 +72,7 @@ def default_config() -> LedgerConfig:
         show_cny=True,
         usd_to_cny_milli=7_250,
         enable_cache_hit_rate=True,
+        enable_cache_savings=True,
         tool_presets=("claude-code", "codex", "gemini-cli", "antigravity"),
         pricing=dict(DEFAULT_PRICING),
     )
@@ -118,6 +120,7 @@ def load_config(path: Path | None = None) -> LedgerConfig:
         show_cny=bool(display.get("show_cny", True)),
         usd_to_cny_milli=_rate_to_milli(display.get("usd_to_cny", 7.25)),
         enable_cache_hit_rate=bool(metrics.get("enable_cache_hit_rate", True)),
+        enable_cache_savings=bool(metrics.get("enable_cache_savings", True)),
         tool_presets=tuple(
             tools.get("presets", ["claude-code", "codex", "gemini-cli", "antigravity"])
         ),

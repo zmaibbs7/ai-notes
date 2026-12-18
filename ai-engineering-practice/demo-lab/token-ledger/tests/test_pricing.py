@@ -10,6 +10,7 @@ from token_ledger.config import default_config
 from token_ledger.core.models import UsageRecord
 from token_ledger.core.pricing import (
     calculate_cache_hit_rate,
+    calculate_cache_savings_nano_usd,
     calculate_cost_nano_usd,
     convert_usd_to_cny_nano,
     format_money,
@@ -78,3 +79,14 @@ def test_summarize_respects_cache_metric_toggle_and_group_by() -> None:
     cfg_no_cache = replace(cfg, enable_cache_hit_rate=False)
     rows_disabled = summarize_records([r1], cfg_no_cache, group_by="tool")
     assert rows_disabled[0].cache_hit_rate is None
+
+
+def test_net_cache_savings_accounts_for_write_surcharge() -> None:
+    """[缓存净省钱] 精确扣除 cache_write 溢价后计算缓存净节省金额"""
+    cfg = default_config()
+    # default: input=3000, cache_read=300 (saves 2700/tok), cache_write=3750 (costs +750/tok)
+    rec = _record(c_read=1_000_000, c_write=100_000)
+    # 1M * 2700 - 100k * 750 = 2.70 USD - 0.075 USD = 2.625 USD
+    savings = calculate_cache_savings_nano_usd(rec, cfg)
+    assert savings == 2_625_000_000
+    assert format_money(savings, "$") == "$2.6250"

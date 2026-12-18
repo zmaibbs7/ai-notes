@@ -54,3 +54,5 @@ class SummaryRow:
     cost_nano_usd: int
     cost_nano_cny: int
     cache_hit_rate: float | None
+    cache_savings_nano_usd: int = 0
+    cache_savings_nano_cny: int = 0
