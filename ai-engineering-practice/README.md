@@ -23,18 +23,20 @@
 
 ---
 
-## 二、端到端实战演练项目与后续沉淀
+## 二、独立实战演练仓库：`harness-engineering-demo`
 
-### 1. 主演练项目：`token-ledger`（个人 AI Token 账单与缓存分析记账本）
-- **项目入口**：[demo-lab/token-ledger/README.md](demo-lab/token-ledger/README.md)（标准 `uv` + `ruff` + `mypy` + `pytest` + `pre-commit` 现代 Python 工程）
-- **规划与看板**：[PLAN_v0.1.md](demo-lab/token-ledger/docs/plans/PLAN_v0.1.md) · [PLAN_v0.2.md](demo-lab/token-ledger/docs/plans/PLAN_v0.2.md) · [BOARD.md](demo-lab/token-ledger/kanban/BOARD.md)
-- **三阶段演进节奏**：
+> 原先内嵌在本目录 `demo-lab/token-ledger/` 下的代码工程已**独立拆分为标准 Git 仓库**，以便根级 `pre-commit`、`.agents/hooks.json` 事前拦截钩子与对外克隆体验原生生效。
+
+- **GitHub 仓库**：`git@github.com:imjustfrank/harness-engineering-demo.git`（[imjustfrank/harness-engineering-demo](https://github.com/imjustfrank/harness-engineering-demo)）
+- **本地工作目录**：`/Users/zmf/frank_project/harness-engineering-demo`
+- **内置演练靶场**：个人 AI Token 账单与缓存分析 CLI（`token-ledger`），覆盖 Google Antigravity 与 Claude Code 真实日志静默采集、缓存命中率与缓存净省钱额对比。
+- **阶段演进节奏**：
   - ✅ **初版（v0.1）已完成**：标准 `uv` + `pre-commit` 底座、`config.toml` 配置驱动、整数精度美元/人民币换算与基础门禁护栏。
-  - ✅ **进阶版（v0.2 · Antigravity 真实采集）已完成**：只读解析本机 Google Antigravity 真实 `transcript.jsonl`、`step_index` 严格幂等去重、全局 `~/.gemini/config/hooks.json` 的 `Stop` 静默回调、默认全局账本 `~/.token-ledger/ledger.db`，并自动识别 `same-model-sticky` vs `model-switched` 缓存命中率差异。
-  - 🚧 **最终版（v0.3）规划中**：扩展 Claude Code / Codex / Gemini CLI 真实采集器、多币种与预算拦截、错题转 0-Token AST 守卫、消融自测脚本，以及可交给他人亲手对比“裸奔 vs 工程化体系”的实战体验包。
+  - ✅ **进阶版（v0.2）已完成**：Antigravity 与 Claude Code 真实日志解析、全局 `Stop` 静默回调、0-Token AST 架构守卫、`gate_check.sh --card` 熔断联动、`.agents/hooks.json` 事前硬拦截及中文 HTML 验收报告。
+  - 🚧 **最终版（v0.3）规划中**：扩展 Codex / Gemini CLI 采集、消融自测脚本，以及可交给他人亲手对比“裸奔 vs 工程化体系”的实战体验包。
 
-### 2. 通用最小脚手架（`starter-kit/`，待 Demo 成熟后反向提炼）
-- 遵循“先跑通真实项目，再高度总结提取”的原则，待 `token-ledger` 进阶版/最终版经过充分实战验证后，再从中提炼出通用的零废话项目脚手架模板。
+### 通用最小脚手架（待 Demo 成熟后反向提炼）
+- 遵循“先跑通真实项目，再高度总结提取”的原则，待 `harness-engineering-demo` 经过充分实战验证后，再从中提炼出通用的零废话项目脚手架模板。
 
 ---
 

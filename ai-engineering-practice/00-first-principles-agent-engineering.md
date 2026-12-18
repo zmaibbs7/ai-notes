@@ -145,7 +145,7 @@ Agent 准确率的持续提升，靠的不是一开始写出完美提示词，�
 
 ## 6. 配套实战分册、脚手架与底层机制索引
 
-本文为 [AI 工程落地实践](README.md) 目录的总纲。后续各支柱的详细操作手册、可直接复用的项目脚手架（`starter-kit/`）及 5 步端到端演练靶场（`demo-lab/`）规划见 [目录导航与路线图](README.md)。
+本文为 [AI 工程落地实践](README.md) 目录的总纲。配套独立实战示范仓库见 [harness-engineering-demo](https://github.com/imjustfrank/harness-engineering-demo)（本地路径 `/Users/zmf/frank_project/harness-engineering-demo`），后续 `01~05` 实战分册规划见 [目录导航与路线图](README.md)。
 
 如需进一步追溯各支柱背后的底层机制原理、开源工具实测与多模式对比，可跳转查阅仓库中对应的机制调研专题：
 
