@@ -38,3 +38,4 @@
 - **外部检索与图查询工具协议**：CodeGraph、Graphify、Headroom 等向 Agent 暴露按需检索接口的方式，详见 [Skills 与 MCP](../skills-and-mcp/README.md)。
 - **外围拦截、Hook 与长任务状态控制**：RTK 的 `PreToolUse` 命令重写、会话自动 `/compact` 与子进程隔离机制，属于 [Harness](../harness/README.md) 控制面设计的一部分。
 - **多 Agent 窗口隔离（Isolate）**：在大型项目中通过并行 Git Worktree 与多实例拆分上下文压力，可结合 [编码 Agent](../coding-agents/README.md) 查阅。
+- **最小够用上下文的端到端研发落地**：在日常看板任务中如何组合代码图谱、`ripgrep` 与模块化 `AGENTS.md` 同时实现提准与省 Token，详见 [AI 工程落地实践总纲](../../ai-engineering-practice/00-first-principles-agent-engineering.md)。

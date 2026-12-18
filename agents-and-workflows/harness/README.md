@@ -59,3 +59,4 @@ flowchart TB
 - **主流编码 CLI 实测与命令对照**：Codex、Claude Code、DeepSeek Harness (DSH) 与 Pi 的本地版本实测参数、权限沙箱配置与日常技巧，详见 [编码 Agent](../coding-agents/cli-coding-agents.md) 与 [多 Agent 编码管理工具](../coding-agents/multi-agent-managers/README.md)。
 - **上下文腐化机理与大仓库压缩工具**：`Lost in the Middle`、KV Cache 保活铁律及 AST 图谱/终端输出降噪外挂（RTK / Headroom / CodeGraph），详见 [上下文工程](../context-engineering/README.md)。
 - **渐进式技能封装与外部连接器协议**：`SKILL.md` 规范与 MCP 工具接入机制，详见 [Skills 与 MCP](../skills-and-mcp/README.md)。
+- **去理论化的端到端实战落地体系**：将看板熔断、防篡改测试门禁、错题代码化与低成本换代消融整合为个人/小团队可直接套用的极简组合拳，详见 [AI 工程落地实践总纲](../../ai-engineering-practice/00-first-principles-agent-engineering.md)。

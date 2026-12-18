@@ -59,3 +59,4 @@ bash agents-and-workflows/workflows/patterns/01-single-agent-and-skills/demo/run
 - **可复用技能包与外部工具协议**：模式 01 中 `SKILL.md` 的封装规范及 MCP 工具接入，详见 [Skills 与 MCP](../skills-and-mcp/README.md)。
 - **窗口腐化原理与代码图谱压缩**：模式 04/07 背后的 Context Rot 机理及大仓库静态/动态压缩工具，详见 [上下文工程](../context-engineering/README.md)。
 - **主流 CLI 命令对照与多实例调度器**：Claude Code / Codex / DSH / Pi 的具体参数及 Orca / Paseo / herdr 等多 Worktree 管理器，详见 [编码 Agent](../coding-agents/README.md)。
+- **日常务实选型（单 Agent 优先与算力省钱）**：在 7 种编排范式之外，面向真实研发预算的克制编排与两档模型分工实践，详见 [AI 工程落地实践总纲](../../ai-engineering-practice/00-first-principles-agent-engineering.md)。
